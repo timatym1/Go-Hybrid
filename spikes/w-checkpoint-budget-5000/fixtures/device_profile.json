@@ -1,0 +1,12 @@
+{
+  "profile_id": "synthetic-u8-device-v1",
+  "work_budget": 16,
+  "ordered_durable_writes": true,
+  "selector_atomic": true,
+  "record_format": {
+    "header_bytes": 2,
+    "selector_bytes": 1,
+    "u8_bytes": 1,
+    "output_bytes": 1
+  }
+}
