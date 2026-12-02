@@ -68,6 +68,9 @@ def verify_certificate(region: dict, profile: dict, certificate: dict) -> bool:
             return False
 
         if certificate.get("kind") == "schedule":
+            allowed = {"schema_version", "region_sha256", "profile_sha256", "record_format_sha256", "kind", "path", "total_bytes", "lower_bounds"}
+            if set(certificate) != allowed:
+                return False
             path = certificate.get("path")
             bounds = certificate.get("lower_bounds")
             total = certificate.get("total_bytes")
@@ -112,6 +115,9 @@ def verify_certificate(region: dict, profile: dict, certificate: dict) -> bool:
             return True
 
         if certificate.get("kind") == "refusal":
+            allowed = {"schema_version", "region_sha256", "profile_sha256", "record_format_sha256", "kind", "closed_positions"}
+            if set(certificate) != allowed:
+                return False
             closed = certificate.get("closed_positions")
             if not isinstance(closed, list) or not closed:
                 return False
