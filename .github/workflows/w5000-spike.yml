@@ -1,0 +1,36 @@
+name: W-5000 checkpoint-budget spike
+
+on:
+  push:
+    branches:
+      - spike/w-checkpoint-budget-5000
+    paths:
+      - "spikes/w-checkpoint-budget-5000/**"
+      - ".github/workflows/w5000-spike.yml"
+  pull_request:
+    paths:
+      - "spikes/w-checkpoint-budget-5000/**"
+      - ".github/workflows/w5000-spike.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: w5000-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proof-and-recovery:
+    name: Python proof checker + Go restart simulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (pinned)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Set up pinned repository Go toolchain
+        uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
+        with:
+          go-version: "1.26.9"
+          cache: false
+      - name: Run reproducible W-5000 verification gate
+        run: sh spikes/w-checkpoint-budget-5000/run_checks.sh
