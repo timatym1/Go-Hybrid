@@ -48,4 +48,4 @@ The Go program hand-lowers the eight-instruction fixture and instruments scalar 
 4. The byte objective counts successful planned writes; retries and repeated brownouts add wear.
 5. The checker caps JSON files at 256 KiB, identifiers at 128 characters, regions at 256 instructions, 512 declared values, and 64 immutable inputs so parsing and quadratic edge reconstruction have explicit resource bounds.
 6. Schema v1 fixes the record layout to a 2-byte header, 1-byte selector, and 1-byte u8/output fields; alternate layouts are rejected rather than silently simulated with mismatched Go code.
-6. This spike demonstrates a proof contract for a narrow subset only. It does not establish a production-ready checkpoint feature.
+7. This spike demonstrates a proof contract for a narrow subset only. It does not establish a production-ready checkpoint feature.
