@@ -1,0 +1,8 @@
+{
+  "closed_positions": [0, 1, 2, 3, 4],
+  "kind": "refusal",
+  "profile_sha256": "04ad125ccedcf01d77ad55f5528f5303f4f73d6380387fc4841e72d083d5cac9",
+  "record_format_sha256": "a23a6de49fba4ebf322d66bec86cadacff50a921477e79aed8e6d9b793163153",
+  "region_sha256": "decd08e79e550f26fca0e7c82f9caea568f64f3e99a3eae8bf821f4050fcec04",
+  "schema_version": 1
+}
