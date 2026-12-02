@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - spike/w-checkpoint-budget-5000
+      - spike/w-checkpoint-budget-5000-review
     paths:
       - "spikes/w-checkpoint-budget-5000/**"
       - ".github/workflows/w5000-spike.yml"
+  workflow_dispatch:
   pull_request:
     paths:
       - "spikes/w-checkpoint-budget-5000/**"
