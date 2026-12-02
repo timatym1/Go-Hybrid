@@ -8,7 +8,7 @@ import random
 import sys
 from pathlib import Path
 
-from checkpoint_budget_model import SCHEMA_VERSION, digest, feasible_edges, load_fixture, validate_model
+from checkpoint_budget_model import ModelError, SCHEMA_VERSION, digest, feasible_edges, load_json_file, validate_model
 from checkpoint_budget_verifier import verify_certificate
 
 
@@ -177,8 +177,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--self-test", action="store_true", help="run 2,000 seeded exhaustive cross-checks")
     parser.add_argument("--threshold-sweep", action="store_true", help="verify certificates at ±1 around every edge threshold")
     args = parser.parse_args(argv)
-    region = json.loads(args.region.read_text(encoding="utf-8"))
-    profile = json.loads(args.profile.read_text(encoding="utf-8"))
+    try:
+        region = load_json_file(args.region)
+        profile = load_json_file(args.profile)
+    except (OSError, UnicodeError, json.JSONDecodeError, ModelError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
     if args.budget is not None:
         profile["work_budget"] = args.budget
     certificate = optimize(region, profile)
