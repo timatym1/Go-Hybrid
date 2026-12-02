@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from checkpoint_budget_model import ModelError, SCHEMA_VERSION, digest, validate_model
+from checkpoint_budget_model import ModelError, SCHEMA_VERSION, digest, load_json_file, validate_model
 
 
 def _reconstruct_edges(region: dict, profile: dict) -> dict[int, list[tuple[int, int]]]:
@@ -138,11 +138,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--budget", type=int, help="override device work budget before verification")
     parser.add_argument("--certificate", type=Path, required=True)
     args = parser.parse_args(argv)
-    region = json.loads(args.region.read_text(encoding="utf-8"))
-    profile = json.loads(args.profile.read_text(encoding="utf-8"))
+    try:
+        region = load_json_file(args.region)
+        profile = load_json_file(args.profile)
+    except (OSError, UnicodeError, json.JSONDecodeError, ModelError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
     if args.budget is not None:
         profile["work_budget"] = args.budget
-    certificate = json.loads(args.certificate.read_text(encoding="utf-8"))
+    try:
+        certificate = load_json_file(args.certificate)
+    except (OSError, UnicodeError, json.JSONDecodeError, ModelError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
     if not verify_certificate(region, profile, certificate):
         print("REJECTED: certificate does not prove this region/profile", file=sys.stderr)
         return 1
