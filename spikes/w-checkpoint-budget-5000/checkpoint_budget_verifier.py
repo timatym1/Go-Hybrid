@@ -8,7 +8,6 @@ imports the optimizer, its dynamic program, greedy baseline, or exhaustive oracl
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
