@@ -1,6 +1,7 @@
 import copy
 import pathlib
 import sys
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -8,7 +9,7 @@ sys.path.insert(0, str(ROOT))
 
 import checkpoint_budget_optimizer as optimizer
 import checkpoint_budget_verifier as verifier
-from checkpoint_budget_model import ModelError, load_fixture, validate_model
+from checkpoint_budget_model import ModelError, load_fixture, load_json_file, validate_model
 
 
 class CheckpointBudgetTests(unittest.TestCase):
@@ -164,6 +165,18 @@ class CheckpointBudgetTests(unittest.TestCase):
         bad["instructions"][0]["work"] = 1 << 32
         with self.assertRaisesRegex(ModelError, "unsigned 32-bit"):
             validate_model(bad, self.profile)
+
+    def test_rejects_unknown_certificate_fields(self):
+        certificate = optimizer.optimize(self.region, self.profile)
+        certificate["ignored_extension"] = True
+        self.assertFalse(verifier.verify_certificate(self.region, self.profile, certificate))
+
+    def test_rejects_json_input_over_resource_limit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "oversized.json"
+            path.write_text('{"padding":"' + ("x" * (256 * 1024)) + '"}', encoding="utf-8")
+            with self.assertRaisesRegex(ModelError, "JSON input exceeds"):
+                load_json_file(path)
 
 
 if __name__ == "__main__":
