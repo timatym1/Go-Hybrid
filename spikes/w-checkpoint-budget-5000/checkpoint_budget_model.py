@@ -12,6 +12,9 @@ MAX_INSTRUCTIONS = 256  # keeps the independent O(n^2) checker resource-bounded
 MAX_VARIABLES = 512
 MAX_IMMUTABLE_INPUTS = 64
 MAX_U32 = (1 << 32) - 1
+MAX_IDENTIFIER_LENGTH = 128
+MAX_JSON_BYTES = 256 * 1024
+FIXED_RECORD_FORMAT = {"header_bytes": 2, "selector_bytes": 1, "u8_bytes": 1, "output_bytes": 1}
 ALLOWED_OPS = {"u8_copy", "u8_add", "u8_add3", "u8_xor"}
 
 
@@ -27,10 +30,19 @@ def digest(value: Any) -> str:
     return hashlib.sha256(canonical_json(value)).hexdigest()
 
 
+def load_json_file(path: Path) -> dict:
+    if path.stat().st_size > MAX_JSON_BYTES:
+        raise ModelError(f"{path}: JSON input exceeds the {MAX_JSON_BYTES}-byte limit")
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ModelError(f"{path}: top-level JSON value must be an object")
+    return value
+
+
 def load_fixture(directory: Path) -> tuple[dict, dict]:
     return (
-        json.loads((directory / "eight_instruction.json").read_text(encoding="utf-8")),
-        json.loads((directory / "device_profile.json").read_text(encoding="utf-8")),
+        load_json_file(directory / "eight_instruction.json"),
+        load_json_file(directory / "device_profile.json"),
     )
 
 
@@ -56,10 +68,10 @@ def validate_model(region: dict, profile: dict) -> dict[int, list[str]]:
         raise ModelError("region and profile must be JSON objects")
     _only_keys(region, {"region_id", "variables", "immutable_inputs", "instructions", "output"}, "region")
     _only_keys(profile, {"profile_id", "work_budget", "record_format", "ordered_durable_writes", "selector_atomic"}, "profile")
-    if not isinstance(region.get("region_id"), str) or not region["region_id"]:
-        raise ModelError("region_id must be a non-empty string")
-    if not isinstance(profile.get("profile_id"), str) or not profile["profile_id"]:
-        raise ModelError("profile_id must be a non-empty string")
+    if not isinstance(region.get("region_id"), str) or not region["region_id"] or len(region["region_id"]) > MAX_IDENTIFIER_LENGTH:
+        raise ModelError(f"region_id must be a non-empty string of at most {MAX_IDENTIFIER_LENGTH} characters")
+    if not isinstance(profile.get("profile_id"), str) or not profile["profile_id"] or len(profile["profile_id"]) > MAX_IDENTIFIER_LENGTH:
+        raise ModelError(f"profile_id must be a non-empty string of at most {MAX_IDENTIFIER_LENGTH} characters")
     if profile.get("ordered_durable_writes") is not True or profile.get("selector_atomic") is not True:
         raise ModelError("profile must guarantee ordered durable writes and an atomic selector")
     instructions = region.get("instructions")
@@ -74,8 +86,8 @@ def validate_model(region: dict, profile: dict) -> dict[int, list[str]]:
         raise ModelError("variables, immutable_inputs, and output are required")
     if len(variables) > MAX_VARIABLES:
         raise ModelError(f"region exceeds the {MAX_VARIABLES}-variable verifier limit")
-    if any(not isinstance(name, str) or not name for name in variables):
-        raise ModelError("variable names must be non-empty strings")
+    if any(not isinstance(name, str) or not name or len(name) > MAX_IDENTIFIER_LENGTH for name in variables):
+        raise ModelError(f"variable names must be non-empty strings of at most {MAX_IDENTIFIER_LENGTH} characters")
     if any(kind != "u8" for kind in variables.values()):
         raise ModelError("only u8 scalar values are admitted; pointers and other types are excluded")
     if any(not isinstance(name, str) or not name for name in inputs):
@@ -93,8 +105,8 @@ def validate_model(region: dict, profile: dict) -> dict[int, list[str]]:
     _only_keys(record, {"header_bytes", "selector_bytes", "u8_bytes", "output_bytes"}, "record_format")
     for field in ("header_bytes", "selector_bytes", "u8_bytes", "output_bytes"):
         _nonnegative_int(record.get(field), f"record_format.{field}")
-    if record["u8_bytes"] < 1 or record["output_bytes"] < 1:
-        raise ModelError("u8 and output records must occupy at least one byte")
+    if record != FIXED_RECORD_FORMAT:
+        raise ModelError("schema v1 requires the fixed 2-byte header, 1-byte selector, and 1-byte u8/output fields")
     _nonnegative_int(profile.get("work_budget"), "work_budget")
     max_live_payload = max(0, len(variables) - len(inputs)) * record["u8_bytes"]
     max_record_bytes = record["header_bytes"] + record["selector_bytes"] + max(max_live_payload, record["output_bytes"])
