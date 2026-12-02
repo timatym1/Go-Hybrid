@@ -31,6 +31,7 @@ The gate is intended to:
 - compare the dynamic-programming optimum with exhaustive cut enumeration on 2,000 seeded small models;
 - verify schedules and refusal witnesses at one unit below, at, and one unit above every distinct edge-work threshold;
 - verify both checked-in, hash-bound certificates independently;
+- exercise all 65,536 input pairs against an independent wrapping-u8 reference and all feasible checkpoint subsets around each distinct Go work-edge threshold;
 - compile the Python sources;
 - check Go formatting, then run Go tests with the race detector and `go vet`.
 
