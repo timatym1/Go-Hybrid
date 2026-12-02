@@ -1,0 +1,10 @@
+{
+  "kind": "schedule",
+  "lower_bounds": [0, 4, 4, 5, 6, 10, 11, 11, 14],
+  "path": [0, 2, 5, 8],
+  "profile_sha256": "2bf1fd4dad0aff0fc39a9ca4e8b632e305971905564e40683fb6e63fc614fa67",
+  "record_format_sha256": "a23a6de49fba4ebf322d66bec86cadacff50a921477e79aed8e6d9b793163153",
+  "region_sha256": "decd08e79e550f26fca0e7c82f9caea568f64f3e99a3eae8bf821f4050fcec04",
+  "schema_version": 1,
+  "total_bytes": 14
+}
