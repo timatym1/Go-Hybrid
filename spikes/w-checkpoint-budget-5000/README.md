@@ -43,6 +43,6 @@ Checked-in certificates are in `certificates/`.
 
 ## Experiment boundary
 
-The Go program is a deterministic lowering/storage simulator. It instruments scalar reads/writes, snapshot reads, durable record reads/writes, cold restart, and power cuts at each payload-byte and selector-write boundary. Its mutex models indivisible visibility of a one-byte selector inside this process; it does **not** prove that a physical flash controller provides atomic persistent byte writes or ordered durability. The profile must be measured on the target device before deployment.
+The Go tests exhaustively compare the lowered arithmetic against a separate reference for all 65,536 input pairs and exercise every feasible checkpoint subset around the distinct work-edge thresholds. The Go program is a deterministic lowering/storage simulator. It instruments scalar reads/writes, snapshot reads, durable record reads/writes, cold restart, and power cuts at each payload-byte and selector-write boundary. Its mutex models indivisible visibility of a one-byte selector inside this process; it does **not** prove that a physical flash controller provides atomic persistent byte writes or ordered durability. The profile must be measured on the target device before deployment.
 
 The Python and Go fixtures are a research model, not yet a `.hy` parser, Hybrid compiler pass, generated Go emitter, cryptographic signing scheme, or production installation gate. No energy measurements or target-hardware claims are made. See [RESULTS.md](RESULTS.md) for verified outcomes and remaining falsifiers.
