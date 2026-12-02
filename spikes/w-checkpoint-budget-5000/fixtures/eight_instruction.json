@@ -1,0 +1,27 @@
+{
+  "region_id": "w5000-eight-u8-v1",
+  "variables": {
+    "input_a": "u8",
+    "input_b": "u8",
+    "v1": "u8",
+    "v2": "u8",
+    "v3": "u8",
+    "v4": "u8",
+    "v5": "u8",
+    "v6": "u8",
+    "v7": "u8",
+    "result": "u8"
+  },
+  "immutable_inputs": ["input_a", "input_b"],
+  "instructions": [
+    {"op": "u8_copy", "defs": ["v1"], "uses": ["input_a"], "work": 8},
+    {"op": "u8_add", "defs": ["v2"], "uses": ["v1", "input_a"], "work": 7},
+    {"op": "u8_xor", "defs": ["v3"], "uses": ["v2", "input_b"], "work": 1},
+    {"op": "u8_copy", "defs": ["v4"], "uses": ["v3"], "work": 0},
+    {"op": "u8_add", "defs": ["v5"], "uses": ["v4", "v2"], "work": 15},
+    {"op": "u8_xor", "defs": ["v6"], "uses": ["v5", "v3"], "work": 0},
+    {"op": "u8_add", "defs": ["v7"], "uses": ["v6", "v4"], "work": 1},
+    {"op": "u8_add3", "defs": ["result"], "uses": ["v7", "v5", "v3"], "work": 1}
+  ],
+  "output": "result"
+}
