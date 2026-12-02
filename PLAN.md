@@ -324,7 +324,7 @@ All SPEC §3 rows verified — see research/claims.md. Headlines: rustygo 127/14
 
 ## W-5000 — checkpoint-budget certificates (2026-12-02)
 
-- Fork contribution branch: `timatym1/Go-Hybrid:spike/w-checkpoint-budget-5000-review`, based on upstream main `0249d011967aa3a4d9b651148ef735c9a0b0adf8`. Extends the research direction of #2620 without changing compiler semantics.
+- Fork contribution branch: `timatym1/Go-Hybrid:spike/w-checkpoint-budget-5000`, based on upstream main `0249d011967aa3a4d9b651148ef735c9a0b0adf8`. Extends the research direction of #2620 without changing compiler semantics.
 - Adds a bounded straight-line immutable-input `u8` model (256 instructions / 512 values / 64 inputs; unsigned-32-bit work and byte accounting), shortest-path optimizer, separate proof checker, SHA-256-bound schedule/refusal certificates, seeded exhaustive oracle, threshold sweep, and Go restart/power-cut simulator.
 - Adds a dedicated PR CI workflow pinned to repository toolchain Go 1.26.9. **Verification status at authoring:** not yet run; use the W-5000 Actions check as the source of truth. Do not infer PASS from this plan entry.
 - Research-only boundary: no `.hy` parser/compiler emission, build identity/signing, target-device energy profile, or physical flash atomicity proof. The Go mutex simulates atomic visibility only. See `docs/spikes/W-5000-checkpoint-budget.md` and `spikes/w-checkpoint-budget-5000/RESULTS.md`.
