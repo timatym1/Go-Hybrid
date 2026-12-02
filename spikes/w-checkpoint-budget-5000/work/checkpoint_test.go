@@ -240,6 +240,73 @@ func TestProgramInstrumentationCountsReadsAndWritesWithoutMutatingInputs(t *test
 	}
 }
 
+func TestEveryFeasibleCutSetRecoversAtEveryEdgeThreshold(t *testing.T) {
+	inputs := [2]byte{201, 73}
+	want, _, err := DirectResult(inputs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	work := []int{8, 7, 1, 0, 15, 0, 1, 1}
+	budgets := map[int]bool{}
+	for start := 0; start < len(work); start++ {
+		sum := 0
+		for end := start + 1; end <= len(work); end++ {
+			sum += work[end-1]
+			for _, budget := range []int{max(0, sum-1), sum, sum + 1} {
+				budgets[budget] = true
+			}
+		}
+	}
+	for budget := range budgets {
+		for mask := 0; mask < 1<<7; mask++ {
+			path := []byte{0}
+			for cut := 1; cut < 8; cut++ {
+				if mask&(1<<(cut-1)) != 0 {
+					path = append(path, byte(cut))
+				}
+			}
+			path = append(path, 8)
+			if !ScheduleFits(path, budget) {
+				continue
+			}
+			got, writes, _ := runSchedule(t, inputs, path)
+			if got != want {
+				t.Fatalf("budget %d path %v recovered %d, direct result %d", budget, path, got, want)
+			}
+			expectedWrites := 0
+			for _, cut := range path[1:] {
+				expectedWrites += RecordCost(cut)
+			}
+			if writes != expectedWrites {
+				t.Fatalf("budget %d path %v wrote %d bytes, model says %d", budget, path, writes, expectedWrites)
+			}
+		}
+	}
+}
+
+func TestLoweredU8RegionMatchesIndependentReferenceForEveryInputPair(t *testing.T) {
+	for a := 0; a < 256; a++ {
+		for b := 0; b < 256; b++ {
+			v1 := uint8(a)
+			v2 := v1 + uint8(a)
+			v3 := v2 ^ uint8(b)
+			v4 := v3
+			v5 := v4 + v2
+			v6 := v5 ^ v3
+			v7 := v6 + v4
+			want := v7 + v5 + v3
+
+			got, _, err := DirectResult([2]byte{byte(a), byte(b)})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != want {
+				t.Fatalf("input pair (%d,%d): lowered result %d, reference %d", a, b, got, want)
+			}
+		}
+	}
+}
+
 func TestWrappingU8Arithmetic(t *testing.T) {
 	state := State{IO: [2]byte{255, 1}}
 	if err := state.ExecuteThrough(8); err != nil {
